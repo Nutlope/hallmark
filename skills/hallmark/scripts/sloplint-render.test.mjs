@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 
 // Use the production helpers unchanged, with test-only exports in a temporary module.
@@ -57,6 +58,27 @@ for (const outcome of ['success', 'screenshot failure', 'small clip']) {
     assert.deepEqual(await styles(page), before);
   }));
 }
+
+test('hero is the section around the h1, not a nested hero-text wrapper', { skip }, () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'hallmark-hero-'));
+  try {
+    const page = join(tmp, 'index.html');
+    writeFileSync(page, `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hero</title><style>
+/* Hallmark · test */
+:root { --bg: #fff; --ink: #111; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); overflow-x: clip; }
+section { min-height: 100vh; display: grid; place-items: center; }
+</style></head><body><main>
+<section><div class="hero-text"><h1>A short headline</h1><p>One sentence.</p></div></section>
+<section><p>More.</p></section>
+</main></body></html>`);
+    const run = spawnSync(process.execPath, [fileURLToPath(new URL('./sloplint.mjs', import.meta.url)), page, '--render', '--json'], { encoding: 'utf8', env: { ...process.env, CHROME_PATH: chromePath }, timeout: 120000 });
+    const findings = JSON.parse(run.stdout).findings;
+    assert.deepEqual(findings.filter((f) => /hero ends at/.test(f.evidence)), [], 'measure the full-screen section, not the text wrapper inside it');
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
 
 test('text probe preserves absence of an inline style attribute', { skip }, async () => withPage(async (page) => {
   await page.setContent('<p id="target" data-hm-probe="1">Plain text</p>');

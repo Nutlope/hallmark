@@ -748,7 +748,9 @@ function observeSpace(atLaptop, heroOnly, heroPosture, photoShape, job) {
   const h1 = document.querySelector('h1');
   const heroish = (el) => /^(SECTION|HEADER)$/.test(el.tagName) || [...el.classList].some((c) => /^hero(-[\w-]+)?$/i.test(c) || /(^|-)hero$/i.test(c));
   let hero = null;
-  for (let n = h1; n && n !== document.body; n = n.parentElement) if (heroish(n)) { hero = n; break; }
+  // A section or header around the h1 wins over a nearer `.hero-text` style wrapper inside it.
+  for (let n = h1; n && n !== document.body; n = n.parentElement) if (/^(SECTION|HEADER)$/.test(n.tagName)) { hero = n; break; }
+  if (!hero) for (let n = h1; n && n !== document.body; n = n.parentElement) if (heroish(n)) { hero = n; break; }
   hero = hero || [...document.querySelectorAll('section, header, [class]')].find(heroish) || secs[0];
   const heroEnd = hero ? abs(hero).bottom : null;
 
