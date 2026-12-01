@@ -10,7 +10,7 @@ In order, the first that fits:
 2. **Screenshots of the real product,** taken by the build itself whenever the product can be reached: a URL, a running dev server, a project in the folder that starts with one command, a desktop or phone app on this machine (§ 4). A real screen beats any picture of one.
 3. **The product built,** only when there is no product to capture yet (§ 4).
 4. **Photographs from the library**, picked by script and treated in the theme's way (§ 2, § 5).
-5. **Generated stills**, only when `TOGETHER_API_KEY` is set and the user asked for them (§ 6).
+5. **Generated stills**, only when the user asked for them (via `TOGETHER_API_KEY` or a built-in host image generator such as Google Antigravity's `image-generator` subagent) (§ 6).
 6. **Type at full scale**, when the prompt is about words.
 
 Which prompts want which:
@@ -76,7 +76,7 @@ A working control (a calculator on the user's prices, a booking form) is a fine 
 
 ## 6. Generated stills
 
-Only when `TOGETHER_API_KEY` is set and the user asked for generated images, or for a subject the library cannot reach: `comp.md` § Generated stills. Never auto-fire it.
+Only when the user asked for generated images, or for a subject the library cannot reach (via `TOGETHER_API_KEY` and `imagegen.mjs`, or via Google Antigravity's native `image-generator` subagent): `comp.md` § Generated stills. Never auto-fire it.
 
 ## 7. Never
 

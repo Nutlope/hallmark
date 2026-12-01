@@ -96,6 +96,7 @@ npx skills add nutlope/hallmark -g
 | Codex CLI | `~/.agents/skills/hallmark` | `$hallmark <prompt>` or describe a new build |
 | Cursor | finds the copies above | `/hallmark <prompt>` or describe a new build |
 | OpenCode | finds the copies above | `/hallmark <prompt>` or describe a new build |
+| Google Antigravity | `~/.gemini/config/skills/hallmark` (or `.agents/skills/hallmark`) | name Hallmark or describe a new build |
 
 - **One harness only:** `npx skills add nutlope/hallmark -g --agent claude-code` (or `codex`, `opencode`, `cursor`, `github-copilot`).
 - **As a Claude Code plugin:** `/plugin marketplace add nutlope/hallmark`, then `/plugin install hallmark@hallmark` (invoked as `/hallmark:hallmark`).

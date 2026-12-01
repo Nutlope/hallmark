@@ -27,15 +27,20 @@ const TARGETS = {
     dir: path.join(HOME, ".config", "opencode", "skills", "hallmark"),
     detect: () => fs.existsSync(path.join(HOME, ".config", "opencode")) || fs.existsSync(path.join(HOME, ".opencode")),
   },
+  antigravity: {
+    label: "Google Antigravity",
+    dir: path.join(HOME, ".gemini", "config", "skills", "hallmark"),
+    detect: () => fs.existsSync(path.join(HOME, ".gemini")),
+  },
 };
 
 const args = process.argv.slice(2);
 const has = (f) => args.includes(f);
-const FLAGS = ["--claude", "--codex", "--opencode", "--cursor", "--copy", "--dry-run", "--force", "--remove", "--help", "-h"];
+const FLAGS = ["--claude", "--codex", "--opencode", "--cursor", "--antigravity", "--copy", "--dry-run", "--force", "--remove", "--help", "-h"];
 const unknown = args.filter((a) => !FLAGS.includes(a));
 if (has("--help") || has("-h") || unknown.length) {
   if (unknown.length) console.log(`Unknown option: ${unknown.join(" ")}\n`);
-  console.log(`node install.mjs [--claude] [--codex] [--cursor] [--opencode] [--copy] [--dry-run] [--force] [--remove]
+  console.log(`node install.mjs [--claude] [--codex] [--cursor] [--opencode] [--antigravity] [--copy] [--dry-run] [--force] [--remove]
 
   Installs Hallmark for every harness it finds (or only the ones named), after checking every theme and reference.
   --dry-run  print what would be copied and change nothing
@@ -90,12 +95,12 @@ if (has("--remove")) {
   process.exit(0);
 }
 
-const explicit = ["claude", "codex", "opencode"].filter((k) => has("--" + k) || (k === "codex" && has("--cursor")));
+const explicit = ["claude", "codex", "opencode", "antigravity"].filter((k) => has("--" + k) || (k === "codex" && has("--cursor")));
 const picked = explicit.length ? explicit : Object.keys(TARGETS).filter((k) => TARGETS[k].detect());
 
 if (!picked.length) {
-  console.log("No harness detected (~/.claude, ~/.codex, ~/.agents, ~/.cursor, ~/.config/opencode all absent).");
-  console.log("Pick explicitly: node install.mjs --claude --codex --opencode");
+  console.log("No harness detected (~/.claude, ~/.codex, ~/.agents, ~/.cursor, ~/.config/opencode, ~/.gemini all absent).");
+  console.log("Pick explicitly: node install.mjs --claude --codex --opencode --antigravity");
   process.exit(1);
 }
 
@@ -138,4 +143,4 @@ for (const key of picked) {
   }
 }
 
-console.log(`\nDone. Invoke as: /hallmark (Claude Code) · $hallmark (Codex) · /hallmark (Cursor, OpenCode).`);
+console.log(`\nDone. Invoke as: /hallmark (Claude Code) · $hallmark (Codex) · /hallmark (Cursor, OpenCode) · or name Hallmark in Google Antigravity.`);

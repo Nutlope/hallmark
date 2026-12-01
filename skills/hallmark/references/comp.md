@@ -1,6 +1,6 @@
 # Comp before build: composing in pixels before composing in CSS
 
-Loaded **only** when the pre-flight found `TOGETHER_API_KEY` (signal 9): at the comp step after the Picks block, and for a generated still (§ Generated stills, at the end). With no key this file never loads and the build goes from the Picks block straight to Step 6. The comp step is never a blocker and never something to apologise for skipping.
+Loaded when the pre-flight found `TOGETHER_API_KEY` (signal 9), or in Google Antigravity when the user explicitly requests pixel comps or generated stills via the built-in `image-generator` subagent: at the comp step after the Picks block, and for a generated still (§ Generated stills, at the end). With neither, this file never loads and the build goes from the Picks block straight to Step 6. The comp step is never a blocker and never something to apologise for skipping.
 
 A rendered comp carries mass, interval and alignment at a glance, which prose cannot; reproducing an approved image is easier than inventing a composition from a paragraph.
 
@@ -95,10 +95,10 @@ Rower photograph   raster    library photo; the comp's crew is not a real crew
 
 ## § Generated stills
 
-A picture for the page itself, outside the comp step: only when `TOGETHER_API_KEY` is set and the user asked for generated images, or for a subject the library cannot reach (`imagery.md` § 1).
+A picture for the page itself, outside the comp step: only when the user asked for generated images, or for a subject the library cannot reach (`imagery.md` § 1), via `TOGETHER_API_KEY` and `imagegen.mjs`, or via the built-in `image-generator` subagent in Google Antigravity.
 
 ```
 node <skill-dir>/scripts/imagegen.mjs "<prompt>" --size 1536x1024 --out <project>/images/<name>.png
 ```
 
-Prompt like a photographer's prompt: one concrete subject, the place, the light and the lens (*a stack of rye loaves on a flour-dusted steel counter, early window light from the left, 50mm, shallow depth*), with *no text, no people facing the camera*. Look at every result; six fingers, doubled furniture and melted labels go back. Treatment and frame as for a library photo. Stamp `generated: <model> via imagegen.mjs`. Never auto-fire it.
+Prompt like a photographer's prompt: one concrete subject, the place, the light and the lens (*a stack of rye loaves on a flour-dusted steel counter, early window light from the left, 50mm, shallow depth*), with *no text, no people facing the camera*. Look at every result; six fingers, doubled furniture and melted labels go back. Treatment and frame as for a library photo. Stamp `generated: <model> via imagegen.mjs` (or `generated: native via image-generator`). Never auto-fire it.
