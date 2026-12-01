@@ -49,7 +49,7 @@ Above the Floor, a **Reflex** gate is a default a model falls into, waivable on 
 
 **Verbs,** only when the user names Hallmark: `redesign <target>` (a full redesign keeping content and wiring) and `audit <target>` (a report); read [`references/redesign.md`](references/redesign.md) first. Any other change to an existing design is not a Hallmark run: do it as asked, in the project's own system.
 
-Codex CLI and OpenCode read `references/flow.md` § Harnesses first; other harnesses run this file as written.
+Google Antigravity, Codex CLI and OpenCode read `references/flow.md` § Harnesses first; other harnesses run this file as written.
 
 ### 0. Pre-flight
 

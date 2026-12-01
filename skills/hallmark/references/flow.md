@@ -102,21 +102,21 @@ Fires only when `TOGETHER_API_KEY` is set. After the Picks block, load `comp.md`
 
 ## Harnesses
 
-Hallmark is tuned for Claude Code, Codex CLI and OpenCode. This section tunes execution, never standards: the Floor, the gates, the stamp, `tokens.css` and the log are identical everywhere; on any conflict SKILL.md wins.
+Hallmark is tuned for Claude Code, Codex CLI, OpenCode and Google Antigravity. This section tunes execution, never standards: the Floor, the gates, the stamp, `tokens.css` and the log are identical everywhere; on any conflict SKILL.md wins.
 
-| Lever | Claude Code | Codex CLI | OpenCode |
-| --- | --- | --- | --- |
-| Skill path | `~/.claude/skills/hallmark`, `/hallmark` | `~/.agents/skills/hallmark`, `$hallmark` (implicit invocation on) | `~/.config/opencode/skills` plus the Claude and Codex paths; `/hallmark` |
-| Edit-time hook | PostToolUse via `install-hook.mjs` | none; Step 7 sloplint is the only mechanical sweep | none; same |
-| Subagents | yes | none; the fresh-context review runs in-thread and says so | yes (`@general`); parallel work allowed |
-| Questions | AskUserQuestion | plain chat text, once, then wait | plain chat text, once, then wait |
-| Browser preview | preview pane | none; relay paths | none; relay paths |
-| Network | yes | off by default in the `workspace-write` sandbox; `imagegen.mjs` needs an explicit ask and an approval | `webfetch` permission-gated |
-| Node scripts | run freely | `sloplint.mjs` runs in-sandbox (local reads only) | bash gated allow / ask / deny; if *ask*, warn once and suggest allowing `node *` for the session; never edit the permission config |
+| Lever | Claude Code | Codex CLI | OpenCode | Google Antigravity |
+| --- | --- | --- | --- | --- |
+| Skill path | `~/.claude/skills/hallmark`, `/hallmark` | `~/.agents/skills/hallmark`, `$hallmark` (implicit invocation on) | `~/.config/opencode/skills` plus the Claude and Codex paths; `/hallmark` | `~/.gemini/config/skills/hallmark` (global) or `.agents/skills/hallmark` (project) |
+| Edit-time hook | PostToolUse via `install-hook.mjs` | none; Step 7 sloplint is the only mechanical sweep | none; same | none; Step 6 `--stage hero` and Step 7 sloplint run the mechanical sweep |
+| Subagents | yes | none; the fresh-context review runs in-thread and says so | yes (`@general`); parallel work allowed | yes (`research` read-only subagent for Hero and Finish reviews; `self` for multi-page redesign; `image-generator` for opt-in comps/stills) |
+| Questions | AskUserQuestion | plain chat text, once, then wait | plain chat text, once, then wait | plain chat text for the Step 1 ask; `ask_question` for explicit either-or choices |
+| Browser preview | preview pane | none; relay paths | none; relay paths | multimodal `read_file` on screenshots and theme `.jpg`s; built-in `browser` subagent (`Model: "flash"`) for live preview |
+| Network | yes | off by default in the `workspace-write` sandbox; `imagegen.mjs` needs an explicit ask and an approval | `webfetch` permission-gated | sandboxed by default; scripts outside the workspace or launching Chrome / accessing network (`sloplint --render`, `capture.mjs`, `photos --save`, `imagegen.mjs`) need `BypassSandbox: true` |
+| Node scripts | run freely | `sloplint.mjs` runs in-sandbox (local reads only) | bash gated allow / ask / deny; if *ask*, warn once and suggest allowing `node *` for the session; never edit the permission config | run via `run_command` (with `BypassSandbox: true` when scripts live under `~/.gemini/config/skills/` or launch Chrome) |
 
 **The render tier** (`sloplint --render`, `capture.mjs`, `picture.mjs`) needs Node 18 or later, `puppeteer-core` (local, global or `HALLMARK_PUPPETEER`) and Chrome or Chromium (`CHROME_PATH` when it is not in a usual place). Without them sloplint runs the static gates and prints that the render tier did not run: say so in the handoff, never claim a render pass, and offer `npm i -g puppeteer-core`.
 
-Codex: batch a page's files into one patch so a dev server reloads once; never suggest editing `~/.codex/config.toml`, the sandbox mode or the approval policy; if the sandbox blocks something, name the block and take the fallback. OpenCode: a plan-style agent with edits denied cannot run Hallmark; say so rather than pasting files into chat; formatters cannot break a gate, LSP diagnostics are yours to fix before Step 7. Cursor: a skill picked with `/hallmark` rides one message, so later turns re-read the stamp before they build; Ask mode cannot edit, say so and stop.
+Codex: batch a page's files into one patch so a dev server reloads once; never suggest editing `~/.codex/config.toml`, the sandbox mode or the approval policy; if the sandbox blocks something, name the block and take the fallback. OpenCode: a plan-style agent with edits denied cannot run Hallmark; say so rather than pasting files into chat; formatters cannot break a gate, LSP diagnostics are yours to fix before Step 7. Cursor: a skill picked with `/hallmark` rides one message, so later turns re-read the stamp before they build; Ask mode cannot edit, say so and stop. Google Antigravity: inspect theme `.jpg` files and render-tier `.png` shots directly with `read_file`; invoke the read-only `research` subagent for fresh-context Hero and Finish reviews, stop calling tools to wait for its reactive reply (never poll), and use `send_message` on that reviewer if a scoring round is required; use `update_steps` and `update_focus` on multi-step builds.
 
 **Model tics to refuse, keyed on symptoms** (the Floor outranks any model's taste): ghost cards (outline-only filler; climb the surface ladder instead); drawn SVG or CSS illustrations as filler (80); grain or noise washes as ambience (texture is a budgeted recipe on themes that earn it); repeated stripe or grid backgrounds with nothing under them; emoji bullets; a tight grotesk at 600 on near-white with one blue accent and a 1px border under a soft shadow (product chrome erasing the theme); gradient ramps standing in for material; a first viewport that commits and a third section that quietly becomes a card grid on white.
 
