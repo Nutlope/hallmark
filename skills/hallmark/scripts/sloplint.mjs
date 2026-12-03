@@ -186,19 +186,20 @@ function parseHtml(file, src, kind = 'html') {
     while (lo < hi) { const mid = (lo + hi) >> 1; if (nl[mid] < pos) lo = mid + 1; else hi = mid; }
     return lo + 1;
   };
+  // Pad HTML comments (keeping offsets) but never inside a script or style body, where "<!--" can sit in a string.
+  const pad = (t) => t.replace(/[^\n]/g, ' ');
+  const live = src.replace(/(<(script|style)\b[^>]*>[\s\S]*?<\/\2\s*>)|<!--[\s\S]*?-->/gi, (m0, block) => block || pad(m0));
   const styles = [];
   const styleRe = /<style\b[^>]*>([\s\S]*?)<\/style>/gi;
   let m;
-  while ((m = styleRe.exec(src))) {
+  while ((m = styleRe.exec(live))) {
     styles.push({ css: m[1], lineOffset: lineOf(m.index) - 1 });
   }
   let scripts = '';
   const scriptRe = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
-  while ((m = scriptRe.exec(src))) scripts += m[1] + '\n';
+  while ((m = scriptRe.exec(live))) scripts += m[1] + '\n';
 
-  const pad = (t) => t.replace(/[^\n]/g, ' ');
-  const masked = src
-    .replace(/<!--[\s\S]*?-->/g, pad)
+  const masked = live
     .replace(/(<(script|style)\b[^>]*>)([\s\S]*?)(<\/\2\s*>)/gi, (m0, open, tag, body, close) => open + pad(body) + close);
   const tags = [];
   const comps = [];
@@ -2107,7 +2108,7 @@ function check48(ctx) {
   for (const doc of ctx.docs) {
     const re = /style\s*=\s*"([^"]*)"/gi;
     let m;
-    while ((m = re.exec(doc.src))) {
+    while ((m = re.exec(doc.masked))) {
       const lit = /#[0-9a-fA-F]{3,8}\b|oklch\([^)]*\)|rgba?\([^)]*\)|hsla?\([^)]*\)/.exec(m[1]);
       if (lit && parseColor(lit[0])) {
         const isOklch = lit[0].toLowerCase().startsWith('oklch');

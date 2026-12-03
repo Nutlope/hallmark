@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Commented markup</title>
+<meta name="description" content="Styles inside HTML comments are never applied.">
+<!-- <style>.old{background:linear-gradient(90deg,#7c3aed,#2563eb);color:#000}</style> -->
+<style>/* Hallmark · macrostructure: Manifesto · tone: austere · anchor hue: 250 */
+:root{--ink:oklch(20% 0.02 250);--paper:oklch(97% 0.01 250)} html,body{overflow-x:clip} body{color:var(--ink);background:var(--paper)}</style>
+</head>
+<body>
+<main>
+<h1>Commented markup</h1>
+<!-- old banner, kept for reference
+<div class="banner" style="color:#7c3aed">Sale</div>
+-->
+<script>const opener = '<!--';</script>
+<p style="color:#2563eb">This line is live and its colour must still be caught.</p>
+<!-- end of main -->
+</main>
+</body>
+</html>

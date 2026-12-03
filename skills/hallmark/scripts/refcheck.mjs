@@ -344,6 +344,7 @@ const expectations = [
   ['eyebrow-pass', (j) => !j.findings.some((x) => x.gate === '54'), 'gate 54 must not fire'],
   ['waiver', (j) => ['fails:0', 'reflex:0', 'waived:5', 'rejected:2', 'answered:1', 'notes:1'].every((kv) => { const [k, v] = kv.split(':'); return j.summary[k] === Number(v); }), 'must report fails 0, reflex 0, waived 5, rejected 2, answered 1, notes 1'],
   ['slopped.html', (j) => ['1', '2a', '4', '7b', '10a', '15', '19', '20', '22', '46a', '48', '54'].every((g) => gatesOf(j).has(g)), 'must fire 1, 2a, 4, 7b, 10a, 15, 19, 20, 22, 46a, 48 and 54'],
+  ['commented-markup', (j) => { const f = j.findings.filter((x) => ['2a', '7a', '48'].includes(x.gate)); return f.length === 1 && f[0].gate === '48' && f[0].line === 17; }, 'styles inside HTML comments must not fire 2a, 7a or 48, and the live inline style after a script holding "<!--" must still FAIL 48 on line 17'],
   ['tailwind-fail', (j) => ['67', '54', '64', '10a', '12', '11', '2a', '2b', '29', '6a', '34', '48', '74', '3'].every((g) => gatesOf(j).has(g)), 'must fire 67, 54, 64, 10a, 12, 11, 2a, 2b, 29, 6a, 34, 48, 74 and 3'],
 ];
 for (const [name, ok, msg] of existsSync(FIX) ? expectations : []) {
