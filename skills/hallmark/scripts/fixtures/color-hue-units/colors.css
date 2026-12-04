@@ -1,0 +1,10 @@
+/* Hallmark · component: text */
+.hsl-deg { color: #fff; background: hsl(180deg 100% 50%); }
+.hsl-grad { color: #fff; background: hsl(200grad 100% 50%); }
+.hsl-rad { color: #fff; background: hsl(3.141592653589793rad 100% 50%); }
+.hsl-turn { color: #fff; background: hsl(0.5turn 100% 50%); }
+.oklch-deg { color: #fff; background: oklch(75% 0.2 180deg); }
+.oklch-grad { color: #fff; background: oklch(75% 0.2 200grad); }
+.oklch-rad { color: #fff; background: oklch(75% 0.2 3.141592653589793rad); }
+.oklch-turn { color: #fff; background: oklch(75% 0.2 0.5turn); }
+.large-turn { color: #fff; background: hsl(0.5turn 100% 50%); font-size: 24px; }
