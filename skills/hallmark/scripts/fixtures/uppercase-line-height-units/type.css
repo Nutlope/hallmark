@@ -1,0 +1,11 @@
+/* Hallmark · component: text */
+h2.bad-px { text-transform: uppercase; font-size: 32px; line-height: 24px; }
+h2.bad-rem { text-transform: uppercase; font-size: 2rem; line-height: 1.5rem; }
+h2.bad-em { text-transform: uppercase; font-size: 2rem; line-height: .75em; }
+h2.bad-percent { text-transform: uppercase; font-size: 32px; line-height: 75%; }
+h2.good-px { text-transform: uppercase; font-size: 32px; line-height: 36px; }
+h2.good-rem { text-transform: uppercase; font-size: 2rem; line-height: 2.25rem; }
+h2.good-em { text-transform: uppercase; font-size: 32px; line-height: 1.125em; }
+h2.good-percent { text-transform: uppercase; font-size: 32px; line-height: 112.5%; }
+h2.good-small-rem { text-transform: uppercase; font-size: 12px; line-height: .875rem; }
+h2.unknown-size { text-transform: uppercase; line-height: 24px; }

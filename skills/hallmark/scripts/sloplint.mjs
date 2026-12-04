@@ -2352,9 +2352,19 @@ function check55(ctx) {
     const displayish = HEADING_SEL.test(r.selector);
     const lhD = r.decls.find((d) => d.prop === 'line-height');
     if (!lhD) continue;
-    const lh = parseFloat(resolveVars(lhD.value, ctx.tokens));
-    if (Number.isNaN(lh) || lh >= 1.02) continue;
-    const bigType = r.decls.some((d) => d.prop === 'font-size' && (pxOf(resolveVars(d.value, ctx.tokens)) ?? 0) >= 28);
+    const value = resolveVars(lhD.value, ctx.tokens).trim().toLowerCase();
+    const match = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+))(px|rem|em|%)?$/.exec(value);
+    if (!match) continue;
+    const size = r.decls.find((d) => d.prop === 'font-size');
+    const sizePx = size ? pxOf(resolveVars(size.value, ctx.tokens)) : null;
+    let lh = Number(match[1]);
+    if (match[2] === '%') lh /= 100;
+    else if (match[2] === 'px' || match[2] === 'rem') {
+      if (!(sizePx > 0)) continue;
+      lh = lh * (match[2] === 'rem' ? 16 : 1) / sizePx;
+    }
+    if (lh >= 1.02) continue;
+    const bigType = sizePx >= 28;
     if (!displayish && !bigType) continue;
     const nowrap = r.decls.some((d) => d.prop === 'white-space' && /nowrap/.test(d.value));
     if (!nowrap && lh >= 1.0) continue;
