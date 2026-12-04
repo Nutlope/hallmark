@@ -340,6 +340,7 @@ const FIX = join(ROOT, 'scripts', 'fixtures');
 const lintJson = (t) => { const r = spawnSync(process.execPath, [join(ROOT, 'scripts', 'sloplint.mjs'), t, '--json'], { encoding: 'utf8' }); try { return JSON.parse(r.stdout); } catch { return null; } };
 const gatesOf = (j) => new Set(j.findings.map((x) => String(x.gate)));
 const expectations = [
+  ['declaration-precedence', (j) => { const f = j.findings.filter((x) => x.gate === '40'); return f.length === 4 && ['bad', 'priority-bad', 'later-important-bad', 'within-rule'].every((name) => f.some((x) => x.evidence.endsWith(`on .${name}`))); }, 'merged declarations must use the last value at the winning importance'],
   ['eyebrow-fail', (j) => j.findings.filter((x) => x.gate === '54' && x.grade === 'FAIL').length === 6, 'gate 54 must FAIL six times'],
   ['eyebrow-pass', (j) => !j.findings.some((x) => x.gate === '54'), 'gate 54 must not fire'],
   ['waiver', (j) => ['fails:0', 'reflex:0', 'waived:5', 'rejected:2', 'answered:1', 'notes:1'].every((kv) => { const [k, v] = kv.split(':'); return j.summary[k] === Number(v); }), 'must report fails 0, reflex 0, waived 5, rejected 2, answered 1, notes 1'],
