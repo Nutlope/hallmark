@@ -121,9 +121,10 @@ function parseCss(source, file, lineOffset = 0) {
     for (const part of body.split(';')) {
       const idx = part.indexOf(':');
       if (idx > 0) {
-        const prop = part.slice(0, idx).trim().toLowerCase();
+        const name = part.slice(0, idx).trim();
+        const prop = name.startsWith('--') ? name : name.toLowerCase();
         const value = part.slice(idx + 1).trim().replace(/!important\s*$/i, '').trim();
-        if (prop && value && /^-{0,2}[a-z]/.test(prop) && !/[{}]/.test(prop)) {
+        if (prop && value && /^-{0,2}[a-z]/i.test(prop) && !/[{}]/.test(prop)) {
           decls.push({ prop, value, line: lineOf(s + off + idx) });
         }
       }
