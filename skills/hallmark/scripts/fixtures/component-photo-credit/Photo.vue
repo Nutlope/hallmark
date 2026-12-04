@@ -1,0 +1,6 @@
+<template>
+  <figure>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/2/23/Gyedong-gil_street_with_climbing_plants_at_golden_hour_in_Seoul_South_Korea.jpg" alt="A street in Seoul">
+    <figcaption>Photograph: Basile Morin, CC BY-SA 4.0.</figcaption>
+  </figure>
+</template>
