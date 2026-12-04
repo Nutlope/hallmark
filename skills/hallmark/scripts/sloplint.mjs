@@ -1609,7 +1609,11 @@ function check25(ctx) {
 }
 
 function check26(ctx) {
-  const hasInteractive = ctx.docs.some((doc) => /<(a|button|input|select|textarea)\b|role\s*=\s*["']button/i.test(doc.src))
+  const controls = ctx.docs.flatMap((doc) => doc.tags.filter((t) => !t.close && (
+    /^(button|select|textarea)$/.test(t.name) || (t.name === 'a' && getAttr(t.attrs, 'href') != null)
+    || (t.name === 'input' && (getAttr(t.attrs, 'type') || '').toLowerCase() !== 'hidden')
+    || (getAttr(t.attrs, 'role') || '').toLowerCase() === 'button')));
+  const hasInteractive = controls.length > 0
     || ctx.rules.some((r) => selectorIsInteractive(r.selector));
   if (!hasInteractive) return;
   const has = (pseudo) => ctx.rules.some((r) => r.selector.includes(pseudo));
@@ -1623,7 +1627,7 @@ function check26(ctx) {
   if (!has(':active') && !shared.active && !tv.has('active') && once('26b:active')) {
     report('26b', 'FAIL', file, 1, 'no :active styling anywhere', 'All eight states; guard: not a form control, no aria-disabled anywhere');
   }
-  const hasFormish = ctx.docs.some((doc) => /<(button|input|select|textarea)\b/i.test(doc.src));
+  const hasFormish = controls.some((t) => /^(button|input|select|textarea)$/.test(t.name));
   if (hasFormish && !has(':disabled') && !shared.disabled && !tv.has('disabled') && !tv.has('aria-disabled') && !ctx.rules.some((r) => /\[disabled\]|aria-disabled/.test(r.selector)) && once('26b:disabled')) {
     report('26b', 'FAIL', file, 1, 'no :disabled styling anywhere', 'All eight states; guard: not a form control, no aria-disabled anywhere');
   }
