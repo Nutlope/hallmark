@@ -35,6 +35,24 @@ function withCache(n, explicit, check) {
 }
 
 for (const explicit of [false, true]) {
+  for (const damage of ['empty file', 'directory']) {
+    test(`cache misses a ${damage}${explicit ? ' at explicit output' : ' in default cache'}`, () => {
+      withCache(2, explicit, ({ run, paths, metadata }) => {
+        const before = readFileSync(metadata);
+        if (damage === 'directory') {
+          rmSync(paths[1]);
+          mkdirSync(paths[1]);
+        } else writeFileSync(paths[1], '');
+        const { code, report } = run();
+        assert.equal(code, 3);
+        assert.equal(report.error, 'no-key');
+        assert.deepEqual(readFileSync(metadata), before);
+      });
+    });
+  }
+}
+
+for (const explicit of [false, true]) {
   test('reuse all cached batch images' + (explicit ? ' at explicit output' : ' in default cache'), () => {
     withCache(2, explicit, ({ run, paths }) => {
       const { code, report } = run();
