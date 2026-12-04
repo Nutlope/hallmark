@@ -1,10 +1,35 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
+
+test('deal rejects invalid counts before creating project state', () => {
+  const cli = fileURLToPath(new URL('./theme.mjs', import.meta.url));
+  const dir = mkdtempSync(join(tmpdir(), 'hallmark-deal-counts-'));
+  try {
+    const log = join(dir, 'new-project', 'log.json');
+    for (const option of ['n', 'reroll']) {
+      const values = ['-1', '1.5', 'NaN', 'Infinity', '', '9007199254740992', null];
+      if (option === 'n') values.push('0');
+      for (const value of values) {
+        const result = spawnSync(process.execPath, [cli, 'deal', '--log', log,
+          `--${option}`, ...(value === null ? [] : [value]), '--json'], { encoding: 'utf8' });
+        assert.equal(result.status, 2, `${option}=${value}: ${result.stdout}${result.stderr}`);
+        assert.match(result.stderr, new RegExp(`--${option}`));
+        assert.equal(existsSync(join(dir, 'new-project')), false);
+      }
+    }
+    const result = spawnSync(process.execPath, [cli, 'deal', '--n', '2', '--reroll', '0',
+      '--log', log, '--json'], { encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(JSON.parse(result.stdout).deal.length, 2);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
 
 test('validate accepts a theme with either LF or CRLF line endings', () => {
   const source = readFileSync(new URL('../references/themes/hum.md', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
