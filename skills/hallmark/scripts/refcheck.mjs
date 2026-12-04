@@ -340,6 +340,8 @@ const FIX = join(ROOT, 'scripts', 'fixtures');
 const lintJson = (t) => { const r = spawnSync(process.execPath, [join(ROOT, 'scripts', 'sloplint.mjs'), t, '--json'], { encoding: 'utf8' }); try { return JSON.parse(r.stdout); } catch { return null; } };
 const gatesOf = (j) => new Set(j.findings.map((x) => String(x.gate)));
 const expectations = [
+  ...['translate', 'scale', 'rotate', 'token'].map((name) => [`individual-transform-motion/${name}.css`, (j) => j.findings.some((x) => x.gate === '27' && x.grade === 'FAIL'), `${name} transitions must require a reduced-motion fallback`]),
+  ...['safe', 'opacity'].map((name) => [`individual-transform-motion/${name}.css`, (j) => !j.findings.some((x) => x.gate === '27'), `${name} must not acquire a reduced-motion failure`]),
   ['eyebrow-fail', (j) => j.findings.filter((x) => x.gate === '54' && x.grade === 'FAIL').length === 6, 'gate 54 must FAIL six times'],
   ['eyebrow-pass', (j) => !j.findings.some((x) => x.gate === '54'), 'gate 54 must not fire'],
   ['waiver', (j) => ['fails:0', 'reflex:0', 'waived:5', 'rejected:2', 'answered:1', 'notes:1'].every((kv) => { const [k, v] = kv.split(':'); return j.summary[k] === Number(v); }), 'must report fails 0, reflex 0, waived 5, rejected 2, answered 1, notes 1'],

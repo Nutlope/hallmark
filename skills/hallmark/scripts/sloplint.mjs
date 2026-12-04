@@ -1633,7 +1633,7 @@ function check27(ctx) {
   const tw = twGroup(ctx);
   const moves = (r) => r.decls.some((d) => /^(transform|translate|scale|rotate)$/.test(d.prop) && !/^none\b/.test(d.value.trim()));
   const hasMotion = ctx.rules.some((r) => r.keyframes)
-    || ctx.rules.some((r) => r.decls.some((d) => /^transition/.test(d.prop) && /transform/.test(d.value)))
+    || ctx.rules.some((r) => r.decls.some((d) => /^transition/.test(d.prop) && /(^|[\s,])(transform|translate|scale|rotate)(?=[\s,]|$)/.test(resolveVars(d.value, ctx.tokens))))
     || (ctx.rules.some((r) => r.decls.some((d) => /^transition/.test(d.prop) && /(^|[\s,])all\b/.test(d.value))) && ctx.rules.some((r) => /:(hover|active|focus)/.test(r.selector) && moves(r)));
   if (!hasMotion && !tw.motion) return;
   const hasPRM = ctx.rules.some((r) => r.media && /prefers-reduced-motion/i.test(r.media))

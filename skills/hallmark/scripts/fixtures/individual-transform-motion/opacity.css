@@ -1,0 +1,3 @@
+/* Hallmark · component: text */
+.fading { transition: opacity 120ms; }
+.fading:hover { opacity: .8; }

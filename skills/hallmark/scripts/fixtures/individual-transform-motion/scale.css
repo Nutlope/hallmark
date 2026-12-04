@@ -1,0 +1,3 @@
+/* Hallmark · component: text */
+.moving { transition: scale 120ms; }
+.moving:hover { scale: 1.05; }
