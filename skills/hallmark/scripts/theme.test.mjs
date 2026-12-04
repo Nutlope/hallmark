@@ -4,7 +4,37 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runInNewContext } from 'node:vm';
 import test from 'node:test';
+
+test('scaffold slot replacements remove failed images so their fallback returns', () => {
+  const cli = fileURLToPath(new URL('./theme.mjs', import.meta.url));
+  const dir = mkdtempSync(join(tmpdir(), 'hallmark-slots-'));
+  try {
+    const result = spawnSync(process.execPath, [cli, 'scaffold', 'hum', '--dir', dir], { cwd: dir, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    const script = /<script>([\s\S]*?)<\/script>/.exec(result.stdout)?.[1];
+    assert.ok(script, 'scaffold must print its slot script');
+    for (const value of ['missing.png', { src: 'missing.png', alt: 'Replacement' }]) {
+      const images = [];
+      class SlotImage extends EventTarget {
+        remove() { const at = images.indexOf(this); if (at >= 0) images.splice(at, 1); }
+      }
+      const slot = { dataset: { alt: 'Fallback' }, querySelectorAll: () => [...images], prepend: (im) => images.unshift(im) };
+      const window = {};
+      const document = { querySelector: () => slot, querySelectorAll: () => [] };
+      runInNewContext(script, { window, document, Image: SlotImage });
+      window.hallmarkSlots({ hero: value });
+      assert.equal(images.length, 1, 'the replacement remains while it loads');
+      assert.equal(images[0].src, 'missing.png');
+      assert.equal(images[0].alt, typeof value === 'string' ? 'Fallback' : 'Replacement');
+      images[0].dispatchEvent(new Event('error'));
+      assert.equal(images.length, 0, 'a failed replacement must release the slot fallback');
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
 
 test('validate accepts a theme with either LF or CRLF line endings', () => {
   const source = readFileSync(new URL('../references/themes/hum.md', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
