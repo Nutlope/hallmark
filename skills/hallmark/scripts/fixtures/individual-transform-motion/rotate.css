@@ -1,0 +1,3 @@
+/* Hallmark · component: text */
+.moving { transition-property: rotate; transition-duration: 120ms; }
+.moving:hover { rotate: 8deg; }
