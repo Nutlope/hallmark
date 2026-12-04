@@ -636,6 +636,12 @@ function innerOf(doc, idx) {
 }
 
 function parseNum(s) { const v = parseFloat(s); return Number.isNaN(v) ? null : v; }
+function parseHue(s) {
+  if (s === 'none') return 0;
+  const m = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)(deg|grad|rad|turn)?$/.exec(s);
+  if (!m || !Number.isFinite(Number(m[1]))) return null;
+  return Number(m[1]) * ({ deg: 1, grad: 0.9, rad: 180 / Math.PI, turn: 360 }[m[2] || 'deg']);
+}
 
 function parseColor(raw) {
   if (!raw) return null;
@@ -674,7 +680,7 @@ function parseColor(raw) {
     const parts = m[1].split('/');
     const nums = parts[0].split(/[\s,]+/).filter(Boolean);
     if (nums.length < 3) return null;
-    const h = parseNum(nums[0]);
+    const h = parseHue(nums[0]);
     const s = parseNum(nums[1]) / 100, l = parseNum(nums[2]) / 100;
     let alpha = 1;
     if (parts[1] != null) alpha = parts[1].trim().endsWith('%') ? parseNum(parts[1]) / 100 : parseNum(parts[1]);
@@ -697,7 +703,7 @@ function parseColor(raw) {
     let L = parseNum(nums[0]);
     if (nums[0].endsWith('%')) L = L / 100;
     const C = parseNum(nums[1]);
-    let H = nums[2] === 'none' ? 0 : parseNum(nums[2]);
+    const H = parseHue(nums[2]);
     let alpha = 1;
     if (parts[1] != null) alpha = parts[1].trim().endsWith('%') ? parseNum(parts[1]) / 100 : parseNum(parts[1]);
     if (L == null || C == null || H == null) return null;
