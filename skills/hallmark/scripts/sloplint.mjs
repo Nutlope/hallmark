@@ -3986,7 +3986,11 @@ for (const f of files) {
   else g.html.push(f);
 }
 
-const localRef = (href) => href && !/^(?:[a-z]+:|\/\/)/i.test(href) ? href.split(/[?#]/)[0] : null;
+const localRef = (href) => {
+  if (!href || /^(?:[a-z]+:|\/\/)/i.test(href)) return null;
+  const path = href.split(/[?#]/)[0];
+  try { return decodeURIComponent(path); } catch { return path; }
+};
 function importsOf(css, from) {
   const out = [];
   for (const m of stripComments(css).matchAll(/@import\s+(?:url\(\s*)?["']?([^"')\s;]+)["']?\s*\)?/gi)) {
