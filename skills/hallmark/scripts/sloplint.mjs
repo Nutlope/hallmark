@@ -151,7 +151,7 @@ function parseCss(source, file, lineOffset = 0) {
       const blockEnd = Math.max(blockStart, k - 1);
       if (selector.startsWith('@')) {
         if (/^@(media|supports|layer|container|scope)/i.test(selector)) {
-          const q = /^@media/i.test(selector) ? selector.replace(/^@media/i, '').trim() : media;
+          const q = /^@media/i.test(selector) ? [media, selector.replace(/^@media/i, '').trim()].filter(Boolean).join(' and ') : media;
           if (parent) rules.push(makeRule(parent, blockStart, blockEnd, q, keyframes));
           walk(blockStart, blockEnd, q, keyframes, parent);
         } else if (/^@(-webkit-)?keyframes/i.test(selector)) {

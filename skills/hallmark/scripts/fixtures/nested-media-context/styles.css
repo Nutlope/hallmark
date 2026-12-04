@@ -1,0 +1,11 @@
+/* Hallmark · component: text */
+@media print {
+  @media (min-width: 1px) {
+    .print-reveal { opacity: 0; }
+  }
+}
+@media screen {
+  @media (min-width: 1px) {
+    .screen-reveal { opacity: 0; }
+  }
+}
