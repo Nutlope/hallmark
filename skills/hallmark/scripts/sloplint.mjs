@@ -84,8 +84,14 @@ function stripComments(src) {
   return out;
 }
 
+function maskCssStrings(src) {
+  return src.replace(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|\\[\s\S]/g,
+    (value) => value.replace(/[^\n]/g, ' '));
+}
+
 function parseCss(source, file, lineOffset = 0) {
   const src = stripComments(source);
+  const syntax = maskCssStrings(src);
   const nl = [];
   for (let i = 0; i < src.length; i++) if (src[i] === '\n') nl.push(i);
   const lineOf = (pos) => {
@@ -98,7 +104,7 @@ function parseCss(source, file, lineOffset = 0) {
     const out = src.slice(s, e).split('');
     let depth = 0, edge = -1;
     for (let i = 0; i < out.length; i++) {
-      const c = out[i];
+      const c = syntax[s + i];
       if (c === '{') {
         if (depth === 0) for (let k = edge + 1; k < i; k++) if (out[k] !== '\n') out[k] = ' ';
         depth++; out[i] = ' ';
@@ -118,7 +124,8 @@ function parseCss(source, file, lineOffset = 0) {
     const body = flatBody(s, e);
     const decls = [];
     let off = 0;
-    for (const part of body.split(';')) {
+    for (const masked of maskCssStrings(body).split(';')) {
+      const part = body.slice(off, off + masked.length);
       const idx = part.indexOf(':');
       if (idx > 0) {
         const prop = part.slice(0, idx).trim().toLowerCase();
@@ -137,15 +144,15 @@ function parseCss(source, file, lineOffset = 0) {
       while (i < end && /[\s;]/.test(src[i])) i++;
       if (i >= end) break;
       let j = i;
-      while (j < end && src[j] !== '{' && src[j] !== '}' && src[j] !== ';') j++;
+      while (j < end && syntax[j] !== '{' && syntax[j] !== '}' && syntax[j] !== ';') j++;
       if (j >= end) break;
-      if (src[j] === '}' || src[j] === ';') { i = j + 1; continue; }
+      if (syntax[j] === '}' || syntax[j] === ';') { i = j + 1; continue; }
       const selector = src.slice(i, j).trim().replace(/\s+/g, ' ');
       const blockStart = j + 1;
       let depth = 1, k = blockStart;
       while (k < end && depth > 0) {
-        if (src[k] === '{') depth++;
-        else if (src[k] === '}') depth--;
+        if (syntax[k] === '{') depth++;
+        else if (syntax[k] === '}') depth--;
         k++;
       }
       const blockEnd = Math.max(blockStart, k - 1);
@@ -166,7 +173,7 @@ function parseCss(source, file, lineOffset = 0) {
       } else {
         const sel = parent && !keyframes ? nestSel(selector, parent) : selector;
         rules.push(makeRule(sel, blockStart, blockEnd, media, keyframes));
-        if (!keyframes && src.slice(blockStart, blockEnd).includes('{')) walk(blockStart, blockEnd, media, keyframes, sel);
+        if (!keyframes && syntax.slice(blockStart, blockEnd).includes('{')) walk(blockStart, blockEnd, media, keyframes, sel);
       }
       i = k;
     }
@@ -2091,10 +2098,11 @@ function check48(ctx) {
         }
         continue;
       }
-      if (!colorLit.test(d.value)) continue;
+      const value = maskCssStrings(d.value);
+      if (!colorLit.test(value)) continue;
       const re = /#[0-9a-fA-F]{3,8}\b|oklch\([^)]*\)|rgba?\([^)]*\)|hsla?\([^)]*\)/g;
       let m;
-      while ((m = re.exec(d.value))) {
+      while ((m = re.exec(value))) {
         const c = parseColor(m[0]);
         if (!c) continue;
         if (c.alpha === 0) continue;
@@ -2108,7 +2116,7 @@ function check48(ctx) {
     const re = /style\s*=\s*"([^"]*)"/gi;
     let m;
     while ((m = re.exec(doc.src))) {
-      const lit = /#[0-9a-fA-F]{3,8}\b|oklch\([^)]*\)|rgba?\([^)]*\)|hsla?\([^)]*\)/.exec(m[1]);
+      const lit = /#[0-9a-fA-F]{3,8}\b|oklch\([^)]*\)|rgba?\([^)]*\)|hsla?\([^)]*\)/.exec(maskCssStrings(m[1]));
       if (lit && parseColor(lit[0])) {
         const isOklch = lit[0].toLowerCase().startsWith('oklch');
         const ev = `inline-style colour literal ${trunc(lit[0], 30)}`;
