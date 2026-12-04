@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { createHash } from "node:crypto";
-import { mkdirSync, existsSync, writeFileSync, readFileSync } from "node:fs";
+import { mkdirSync, statSync, writeFileSync, readFileSync } from "node:fs";
 import { join, dirname, basename } from "node:path";
 
 const ENDPOINT = "https://api.together.xyz/v1/images/generations";
@@ -49,7 +49,8 @@ if (!args.force && sameRequest()) {
   const cachedPaths = [];
   for (let i = 0; i < n; i++) {
     const path = pathFor(i);
-    if (!existsSync(path)) break;
+    try { const file = statSync(path); if (!file.isFile() || file.size === 0) break; }
+    catch { break; }
     cachedPaths.push(path);
   }
   if (cachedPaths.length === n) {
