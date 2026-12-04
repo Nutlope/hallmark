@@ -1,0 +1,9 @@
+/* Hallmark · component: text */
+:root {
+  --Ink: rgb(119 119 119);
+  --ink: rgb(20 20 20);
+  --Paper: rgb(240 240 240);
+  --paper: rgb(10 10 10);
+}
+.muted { COLOR: var(--Ink); BACKGROUND-COLOR: var(--Paper); }
+.readable { color: var(--ink); background-color: var(--Paper); }
