@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, renameSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, renameSync, statSync } from 'node:fs';
 import { join, dirname, basename, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash, randomBytes } from 'node:crypto';
@@ -511,8 +511,19 @@ function scaffold() {
   const slug = custom ? null : positional()[0];
   if (!custom && !slug) { usage(); process.exit(2); }
   const app = flag('scope', '') === 'app';
-  const sheet = ['src/index.css', 'src/app/globals.css', 'app/globals.css', 'src/styles/globals.css', 'styles/globals.css', 'src/styles/global.css', 'src/main.css', 'src/styles.css', 'src/global.css', 'src/app.css', 'src/App.css', 'app/app.css'].find((f) => existsSync(f));
-  const dir = resolve(flag('dir', sheet ? dirname(sheet) : '.'));
+  const entries = ['src/index.css', 'src/app/globals.css', 'app/globals.css', 'src/styles/globals.css', 'styles/globals.css', 'src/styles/global.css', 'src/main.css', 'src/styles.css', 'src/global.css', 'src/app.css', 'src/App.css', 'app/app.css'];
+  const outputDir = flag('dir');
+  const candidates = new Set();
+  if (outputDir) {
+    const target = resolve(outputDir);
+    for (const entry of entries) {
+      if (resolve(dirname(entry)) === target) candidates.add(resolve(entry));
+    }
+    for (const entry of entries) candidates.add(join(target, basename(entry)));
+  }
+  for (const entry of entries) candidates.add(entry);
+  const sheet = [...candidates].find((file) => statSync(file, { throwIfNoEntry: false })?.isFile());
+  const dir = resolve(outputDir ?? (sheet ? dirname(sheet) : '.'));
   let name = 'custom world';
   let tokens = CUSTOM_TOKENS;
   let header = null;
