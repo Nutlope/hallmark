@@ -1,0 +1,10 @@
+/* Hallmark · component: text */
+:root { --ink: rgb(119 119 119); --paper: rgb(240 240 240); --weight: 700; }
+.small-bold { color: var(--ink); background: var(--paper); font-size: 18px; font-weight: 700; }
+.named-bold { color: var(--ink); background: var(--paper); font-size: 20px; font-weight: bold; }
+.token-bold { color: var(--ink); background: var(--paper); font-size: 20px; font-weight: var(--weight); }
+.local-bold { --size: 20px; --local-weight: 700; color: var(--ink); background: var(--paper); font-size: var(--size); font-weight: var(--local-weight); }
+.numeric-bold { color: var(--ink); background: var(--paper); font-size: 20px; font-weight: 700; }
+.boundary-bold { color: var(--ink); background: var(--paper); font-size: 18.667px; font-weight: 700; }
+.regular { color: var(--ink); background: var(--paper); font-size: 20px; font-weight: 400; }
+.large-regular { color: var(--ink); background: var(--paper); font-size: 24px; }

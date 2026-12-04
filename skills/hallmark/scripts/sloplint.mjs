@@ -1910,8 +1910,9 @@ function check40_41(ctx) {
         const sizeD = r.decls.find((d) => d.prop === 'font-size');
         const weightD = r.decls.find((d) => d.prop === 'font-weight');
         const sizePx = sizeD ? pxOf(resolveVars(sizeD.value, ctx.tokens, local)) : null;
-        const weight = weightD ? parseInt(weightD.value, 10) || 400 : 400;
-        const large = (sizePx != null && sizePx >= 24) || (sizePx != null && sizePx >= 18 && weight >= 700);
+        const weightValue = weightD ? resolveVars(weightD.value, ctx.tokens, local).trim().toLowerCase() : '';
+        const weight = weightValue === 'bold' ? 700 : parseFloat(weightValue) || 400;
+        const large = (sizePx != null && sizePx >= 24) || (sizePx != null && sizePx >= 14 * 96 / 72 && weight >= 700);
         const threshold = large ? 3.0 : 4.5;
         const ratio = contrastRatio(fg, bg);
         if (ratio < threshold - 0.05) {
