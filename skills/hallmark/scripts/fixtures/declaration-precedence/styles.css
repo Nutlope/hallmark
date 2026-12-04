@@ -1,0 +1,13 @@
+/* Hallmark · component: text */
+:root { --paper: rgb(240 240 240); --dark: rgb(20 20 20); --muted: rgb(119 119 119); }
+.bad { color: var(--dark); background-color: var(--paper); }
+.bad { color: var(--muted); }
+.good { color: var(--muted); background-color: var(--paper); }
+.good { color: var(--dark); }
+.priority-good { color: var(--dark) !important; background-color: var(--paper); }
+.priority-good { color: var(--muted); }
+.priority-bad { color: var(--dark); background-color: var(--paper); }
+.priority-bad { color: var(--muted) ! important; }
+.later-important-bad { color: var(--dark) !important; background-color: var(--paper); }
+.later-important-bad { color: var(--muted) !important; }
+.within-rule { color: var(--dark); color: var(--muted); background-color: var(--paper); }

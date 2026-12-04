@@ -122,9 +122,11 @@ function parseCss(source, file, lineOffset = 0) {
       const idx = part.indexOf(':');
       if (idx > 0) {
         const prop = part.slice(0, idx).trim().toLowerCase();
-        const value = part.slice(idx + 1).trim().replace(/!important\s*$/i, '').trim();
+        const rawValue = part.slice(idx + 1).trim();
+        const important = /!\s*important\s*$/i.test(rawValue);
+        const value = rawValue.replace(/!\s*important\s*$/i, '').trim();
         if (prop && value && /^-{0,2}[a-z]/.test(prop) && !/[{}]/.test(prop)) {
-          decls.push({ prop, value, line: lineOf(s + off + idx) });
+          decls.push({ prop, value, important, line: lineOf(s + off + idx) });
         }
       }
       off += part.length + 1;
@@ -1040,7 +1042,12 @@ function mergedDeclsBySelector(ctx) {
     if (r.keyframes || r.selector === '@font-face') continue;
     const key = r.selector + '@@' + (r.media || '');
     if (!map.has(key)) map.set(key, { selector: r.selector, media: r.media, decls: [], file: r.file, line: r.line });
-    map.get(key).decls.push(...r.decls);
+    const decls = map.get(key).decls;
+    for (const d of r.decls) {
+      const at = decls.findIndex((old) => old.prop === d.prop);
+      if (at < 0) decls.push(d);
+      else if (d.important || !decls[at].important) decls[at] = d;
+    }
   }
   ctx._merged = [...map.values()];
   return ctx._merged;
