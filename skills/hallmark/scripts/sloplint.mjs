@@ -560,13 +560,14 @@ function parseDoc(file, raw) {
 }
 
 function getAttr(attrStr, name) {
-  const re = new RegExp(`(?:^|\\s)${name}\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>/]+))`, 'i');
-  const m = re.exec(attrStr);
-  if (!m) return null;
-  return m[2] ?? m[3] ?? m[4] ?? '';
+  const re = /(?:^|\s)([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;
+  for (const m of attrStr.matchAll(re)) {
+    if (m[1].toLowerCase() === name.toLowerCase()) return m[2] ?? m[3] ?? m[4] ?? '';
+  }
+  return null;
 }
 function hasAttr(attrStr, name) {
-  return new RegExp(`(?:^|\\s)${name}(?=[\\s=/]|$)`, 'i').test(attrStr);
+  return getAttr(attrStr, name) !== null;
 }
 
 function directChildren(doc, idx) {
