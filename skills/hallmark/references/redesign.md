@@ -28,7 +28,7 @@ The depths do not blend: a polish that finds the concept wrong says so and recom
 
 ## Before
 
-1. Run the pre-flight (Step 0), then list the pages in the target: route, file, and whether each is a page or an app screen (`flow.md` § App screens). In a framework project start the dev server and record through `--url`; the linter does not render the empty shell `index.html` from disk. An unstamped page has no genre: infer it from the page as Step 1 would from a prompt, and say so.
+1. Run the pre-flight (Step 0), then list the pages in the target: route, file, and whether each is a page or an app screen (`flow.md` § App screens). In a framework project start the dev server and record through `--url`; the linter does not render the empty shell `index.html` from disk. For an auth-gated target, follow `flow.md` § Auth-gated targets before recording: use only access the user supplied for this run, or run the static tier and list the render gates left open. An unstamped page has no genre: infer it from the page as Step 1 would from a prompt, and say so.
 2. Record the page as it stands:
 
 ```
