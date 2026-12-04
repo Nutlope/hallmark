@@ -83,9 +83,18 @@ try {
   if (!images.length) out({ error: "no-image", message: "image API returned no b64_json payload" }, 1);
   if (images.length !== n) out({ error: "image-count", message: `image API returned ${images.length} images; requested ${n}. No files were written.` }, 1);
 
+  const decoded = [];
+  for (const b64 of images) {
+    const encoded = typeof b64 === "string" ? b64.replace(/\s/g, "") : "";
+    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded) || (encoded.includes("=") && encoded.length % 4 !== 0)) out({ error: "image-payload", message: "image API returned an invalid base64 payload. No files were written." }, 1);
+    const bytes = Buffer.from(encoded, "base64");
+    if (!bytes.length || bytes.toString("base64").replace(/=+$/, "") !== encoded.replace(/=+$/, "")) out({ error: "image-payload", message: "image API returned an invalid base64 payload. No files were written." }, 1);
+    decoded.push(bytes);
+  }
+
   mkdirSync(cacheDir, { recursive: true });
   const paths = [];
-  images.forEach((b64, i) => { const p = pathFor(i); writeFileSync(p, Buffer.from(b64, "base64")); paths.push(p); });
+  decoded.forEach((bytes, i) => { const p = pathFor(i); writeFileSync(p, bytes); paths.push(p); });
   const provenance = { model, prompt, size, steps, n, hash, files: paths.map((p) => basename(p)), generatedVia: "together", note: "generated asset; post-process before shipping; verify licensing", at: new Date().toISOString().slice(0, 10) };
   writeFileSync(metaPath, JSON.stringify(provenance, null, 2) + "\n");
   out({ path: paths[0], paths, cached: false, model, prompt, provenance });
