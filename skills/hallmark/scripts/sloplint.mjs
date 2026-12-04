@@ -3948,7 +3948,11 @@ function check76(ctx) {
       if (seen.has(name)) continue;
       seen.add(name);
       const p = lib.get(name);
-      if (!p) { if (lib.size) report('76', 'WARN', doc.file, doc.lineOf(m.index), `a Commons file that is not in the library (${trunc(decodeURIComponent(name), 40)})`, 'Pick photographs with theme.mjs photos, or check its licence and credit it by hand'); }
+      if (!p) {
+        let label = name;
+        try { label = decodeURIComponent(name); } catch { /* keep the original filename */ }
+        if (lib.size) report('76', 'WARN', doc.file, doc.lineOf(m.index), `a Commons file that is not in the library (${trunc(label, 40)})`, 'Pick photographs with theme.mjs photos, or check its licence and credit it by hand');
+      }
       else if (!credited(p)) report('76', 'FAIL', doc.file, doc.lineOf(m.index), `a library photo with no credit on the page (${trunc(p.author, 30)}, ${p.license})`, 'Add its printed credit to the footer\'s Photographs line (imagery.md § 2)');
     }
     for (const m of doc.src.matchAll(SAVED)) {
