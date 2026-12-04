@@ -69,6 +69,26 @@ for (const [label, response] of [
   });
 }
 
+for (const [label, payload] of [['invalid characters', '%%%%'], ['empty bytes', '   '], ['non-string', {}]]) {
+  test('reject ' + label + ' before writing any image in the batch', () => {
+    withCache(2, true, ({ paths, metadata }) => {
+      const before = [metadata, ...paths].map((file) => readFileSync(file));
+      const preload = join(dirname(metadata), 'bad-payload.mjs');
+      const response = [{ b64_json: Buffer.from('new first image').toString('base64') }, { b64_json: payload }];
+      writeFileSync(preload, `globalThis.fetch = async () => ({ ok: true, json: async () => (${JSON.stringify({ data: response })}) });`);
+      const result = spawnSync(process.execPath, ['--import', pathToFileURL(preload).href,
+        script, prompt, '--n', '2', '--force', '--out', join(dirname(metadata), 'chosen.png'), '--json'], {
+        cwd: dirname(metadata), env: { ...process.env, TOGETHER_API_KEY: 'offline-test-key' },
+        encoding: 'utf8', timeout: 5000,
+      });
+      assert.equal(result.error, undefined);
+      assert.deepEqual([metadata, ...paths].map((file) => readFileSync(file)), before);
+      assert.equal(result.status, 1);
+      assert.equal(JSON.parse(result.stdout).error, 'image-payload');
+    });
+  });
+}
+
 test('complete generated batch writes every requested image', () => {
   withCache(2, true, ({ paths, metadata }) => {
     const preload = join(dirname(metadata), 'response.mjs');
