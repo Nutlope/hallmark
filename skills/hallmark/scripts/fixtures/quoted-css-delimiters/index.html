@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quoted CSS delimiters</title>
+<style>
+/* Hallmark · component: text */
+.braces::before {
+  content: "}; {";
+  color: #000;
+}
+.semicolon::before {
+  content: "; color: #000;";
+  color: var(--color-ink);
+}
+.escaped::before {
+  content: "a\"};{b";
+  color: #fff;
+}
+</style>
+</head>
+<body>
+<p class="braces">A literal brace.</p>
+<p class="semicolon">A literal semicolon.</p>
+<p class="escaped">An escaped quote.</p>
+</body>
+</html>
