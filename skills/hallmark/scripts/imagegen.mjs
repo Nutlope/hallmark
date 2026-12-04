@@ -8,11 +8,14 @@ const DEFAULT_MODEL = "black-forest-labs/FLUX.1.1-pro";
 
 function parseArgs(argv) {
   const a = { _: [] };
+  const valued = new Set(["model", "size", "out", "steps", "n"]);
   for (let i = 0; i < argv.length; i++) {
     const t = argv[i];
     if (t.startsWith("--")) {
       const k = t.slice(2);
       if (k === "force" || k === "json") a[k] = true;
+      else if (!valued.has(k)) a.error = `unknown option --${k}`;
+      else if (argv[i + 1] == null || argv[i + 1].startsWith("--") || !argv[i + 1].trim()) a.error = `--${k} needs a value`;
       else a[k] = argv[++i];
     } else a._.push(t);
   }
@@ -27,16 +30,19 @@ function out(obj, code = 0) {
 }
 
 const args = parseArgs(process.argv.slice(2));
+if (args.error) out({ error: args.error }, 2);
 const prompt = args._.join(" ").trim();
 if (!prompt) out({ error: 'usage: node imagegen.mjs "<prompt>" [--model ...] [--size WxH] [--out path]' }, 2);
 
 const model = args.model ?? DEFAULT_MODEL;
 const size = args.size ?? "1024x1024";
-const [w, h] = size.split("x").map((n) => parseInt(n, 10));
-if (!w || !h) out({ error: `bad --size ${size} (want WxH, e.g. 1536x1024)` }, 2);
-const steps = parseInt(args.steps ?? "4", 10);
+const [w, h] = size.split("x").map(Number);
+if (!/^\d+x\d+$/.test(size) || ![w, h].every((v) => Number.isSafeInteger(v) && v > 0)) out({ error: `bad --size ${size} (want WxH, e.g. 1536x1024)` }, 2);
+const steps = Number(args.steps ?? "4");
+if (!Number.isSafeInteger(steps) || steps < 1) out({ error: "--steps takes a positive safe integer" }, 2);
 
-const n = Math.max(1, parseInt(args.n ?? "1", 10) || 1);
+const n = Number(args.n ?? "1");
+if (!Number.isSafeInteger(n) || n < 1) out({ error: "--n takes a positive safe integer" }, 2);
 const hash = createHash("sha256").update([model, prompt, size, steps, n].join("|")).digest("hex").slice(0, 16);
 const cacheDir = args.out ? dirname(args.out) : join(process.cwd(), ".hallmark", "img-cache");
 const cachePath = args.out ?? join(cacheDir, `${hash}.png`);

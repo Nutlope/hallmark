@@ -12,6 +12,30 @@ const model = 'black-forest-labs/FLUX.1.1-pro';
 const prompt = 'Rye loaves on a flour-dusted counter';
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jUioAAAAASUVORK5CYII=', 'base64');
 
+test('invalid generation options fail before credentials or requests are needed', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'hallmark-image-options-'));
+  try {
+    const env = { ...process.env };
+    delete env.TOGETHER_API_KEY;
+    const cases = [
+      ['--size', '512oopsx512'], ['--size', '512x512x2'], ['--size', '-1x512'],
+      ['--size', '0x512'], ['--size', '9007199254740992x512'],
+      ['--n', '0'], ['--n', '-2'], ['--n', '1.5'], ['--n', '2images'],
+      ['--n', '9007199254740992'], ['--steps', '0'], ['--steps', 'NaN'],
+      ['--steps', '2.5'], ['--steps', '4steps'], ['--steps', '9007199254740992'],
+      ['--size'], ['--steps'], ['--n'], ['--out'], ['--model'], ['--unknown', 'value'],
+    ];
+    for (const flags of cases) {
+      const result = spawnSync(process.execPath, [script, prompt, ...flags, '--json'], {
+        cwd: dir, env, encoding: 'utf8', timeout: 5000,
+      });
+      assert.equal(result.error, undefined);
+      assert.equal(result.status, 2, `${flags.join(' ')}: ${result.stdout}${result.stderr}`);
+      assert.match(JSON.parse(result.stdout).error, /--/);
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 function withCache(n, explicit, check) {
   const dir = mkdtempSync(join(tmpdir(), 'hallmark-image-cache-'));
   try {
