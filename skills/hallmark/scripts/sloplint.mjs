@@ -43,6 +43,7 @@ const DOC_EXT = new Set(['.html', '.jsx', '.tsx', '.vue', '.svelte', '.astro']);
 const BUILD_DIRS = new Set(['dist', 'build', 'coverage']);
 function collectFiles(paths) {
   const files = [];
+  const unsupportedStyles = [];
   const seen = new Set();
   const visit = (p, top) => {
     const abs = resolve(p);
@@ -60,10 +61,11 @@ function collectFiles(paths) {
     } else {
       const ext = extname(abs).toLowerCase();
       if (ext === '.css' || DOC_EXT.has(ext)) files.push(abs);
+      else if (['.scss', '.sass', '.less', '.styl'].includes(ext)) unsupportedStyles.push(abs);
     }
   };
   for (const p of paths) visit(p, true);
-  return files;
+  return { files, unsupportedStyles };
 }
 
 function stripComments(src) {
@@ -3974,7 +3976,12 @@ const CHECKS = [check1, check2, check3, check3Stripe, check4, check6a, check7, c
   checkF1, checkF2, checkF3, checkF4, checkF5, checkF6, checkF7, checkF7Pills, checkF8, checkF9, checkF15, checkF16, checkF21, checkF22, checkF23, checkF24, check76,
   checkTailwind, checkComponentText];
 
-const files = opts.paths.length ? collectFiles(opts.paths) : [];
+const collected = opts.paths.length ? collectFiles(opts.paths) : { files: [], unsupportedStyles: [] };
+const files = collected.files;
+if (collected.unsupportedStyles.length) {
+  const extensions = [...new Set(collected.unsupportedStyles.map((file) => extname(file).toLowerCase()))].join(', ');
+  console.error(`sloplint: ${collected.unsupportedStyles.length} ${extensions} file(s) not read; CSS gates cover only .css`);
+}
 if (!files.length && !opts.urls.length) { console.error('sloplint: no .html, .css, .jsx, .tsx, .vue, .svelte or .astro files found'); process.exit(2); }
 
 const groups = new Map();
