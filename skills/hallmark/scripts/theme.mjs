@@ -48,11 +48,15 @@ function parseHeader(src, file) {
   const [pband, pL, phue] = h.paper.split(/\s+/);
   const [dclass, ...dface] = h.display.split(/\s+/);
   const [aband, ahue] = h.accent.split(/\s+/);
+  const lightness = Number(pL), paperHue = Number(phue), accentHue = Number(ahue);
+  if (!Number.isFinite(lightness) || lightness < 0 || lightness > 100) throw new Error(`${file}: paper lightness must be a finite number from 0 to 100`);
+  if (!Number.isFinite(paperHue)) throw new Error(`${file}: paper hue must be a finite number`);
+  if (!Number.isFinite(accentHue)) throw new Error(`${file}: accent hue must be a finite number`);
   return {
     name: h.name, slug: h.slug, genre: h.genre, posture: h.posture,
-    paper: { band: pband, L: Number(pL), hue: Number(phue) },
+    paper: { band: pband, L: lightness, hue: paperHue },
     display: { class: dclass, face: dface.join(' ') },
-    accent: { band: aband, hue: Number(ahue) },
+    accent: { band: aband, hue: accentHue },
     keywords: h.keywords.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),
     material: h.material, file: `references/themes/${basename(file)}`,
     ...(h.photo ? { photo: h.photo } : {}),
