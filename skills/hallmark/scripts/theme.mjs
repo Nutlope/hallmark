@@ -222,8 +222,12 @@ function deal() {
   const genre = flag('genre', 'editorial');
   if (!GENRES.includes(genre)) { console.error(`unknown genre "${genre}" (valid: ${GENRES.join(', ')})`); process.exit(2); }
   const prompt = flag('prompt', flag('brief', '')); // --brief is the older name
-  const n = Number(flag('n', 3));
-  const reroll = Number(flag('reroll', 0));
+  const rawN = flag('n', has('n') ? null : 3);
+  const rawReroll = flag('reroll', has('reroll') ? null : 0);
+  const n = Number(rawN);
+  const reroll = Number(rawReroll);
+  if (rawN == null || !String(rawN).trim() || !Number.isSafeInteger(n) || n < 1) { console.error('--n takes a positive safe integer'); process.exit(2); }
+  if (rawReroll == null || !String(rawReroll).trim() || !Number.isSafeInteger(reroll) || reroll < 0) { console.error('--reroll takes a non-negative safe integer'); process.exit(2); }
   const log = readLog(flag('log', '.hallmark/log.json'));
   const themes = loadIndex();
   const recent = log.slice(0, 3);
