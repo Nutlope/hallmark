@@ -41,6 +41,9 @@ if (opts.before && opts.kept) { console.error('--before records and --kept compa
 
 const DOC_EXT = new Set(['.html', '.jsx', '.tsx', '.vue', '.svelte', '.astro']);
 const BUILD_DIRS = new Set(['dist', 'build', 'coverage']);
+// Preprocessor stylesheets are not parsed, so a run over a Sass or Less project says so instead of looking clean.
+const UNREAD_STYLE_EXT = new Set(['.scss', '.sass', '.less', '.styl']);
+const unreadStyles = [];
 function collectFiles(paths) {
   const files = [];
   const seen = new Set();
@@ -60,6 +63,7 @@ function collectFiles(paths) {
     } else {
       const ext = extname(abs).toLowerCase();
       if (ext === '.css' || DOC_EXT.has(ext)) files.push(abs);
+      else if (UNREAD_STYLE_EXT.has(ext)) unreadStyles.push(abs);
     }
   };
   for (const p of paths) visit(p, true);
@@ -3975,7 +3979,10 @@ const CHECKS = [check1, check2, check3, check3Stripe, check4, check6a, check7, c
   checkTailwind, checkComponentText];
 
 const files = opts.paths.length ? collectFiles(opts.paths) : [];
-if (!files.length && !opts.urls.length) { console.error('sloplint: no .html, .css, .jsx, .tsx, .vue, .svelte or .astro files found'); process.exit(2); }
+const unreadCount = new Map();
+for (const f of unreadStyles) { const ext = extname(f).toLowerCase(); unreadCount.set(ext, (unreadCount.get(ext) || 0) + 1); }
+const unreadNote = unreadStyles.length ? `${[...unreadCount].map(([ext, n]) => `${n} ${ext}`).join(', ')} file(s) not read: CSS gates cover only .css, so findings on styles that live there are missing, and a gate that wants a rule from them may fail` : null;
+if (!files.length && !opts.urls.length) { console.error(`sloplint: no .html, .css, .jsx, .tsx, .vue, .svelte or .astro files found${unreadNote ? `; ${unreadNote}` : ''}`); process.exit(2); }
 
 const groups = new Map();
 for (const f of files) {
@@ -4387,7 +4394,7 @@ const scopeNote = `${files.length} file(s)${opts.urls.length ? ` and ${opts.urls
 const renderNote = opts.render ? (renderNotRun ? `render tier not run: ${renderNotRun}` : null) : null;
 if (opts.json) {
   console.log(JSON.stringify({
-    summary: { fails, reflex, warns, waived, rejected, answered, dismissed, notes, files: files.length, render: opts.render ? (renderNotRun ? `not run: ${renderNotRun}` : 'ran') : 'off', ...(keptNote ? { kept: keptNote } : {}), ...(beforeLine ? { before: beforeLine } : {}) },
+    summary: { fails, reflex, warns, waived, rejected, answered, dismissed, notes, files: files.length, render: opts.render ? (renderNotRun ? `not run: ${renderNotRun}` : 'ran') : 'off', ...(keptNote ? { kept: keptNote } : {}), ...(beforeLine ? { before: beforeLine } : {}), ...(unreadNote ? { unread: unreadNote } : {}) },
     findings: unique,
   }, null, 2));
 } else {
@@ -4417,6 +4424,7 @@ if (opts.json) {
     }
     console.log(`sloplint: ${tally.join(', ')} across ${scopeNote}.`);
   }
+  if (unreadNote) console.log(`unread: ${unreadNote}`);
   if (renderNote) console.log(renderNote);
   if (keptNote) console.log(keptNote);
   if (compareNote) console.log(compareNote);
