@@ -337,6 +337,28 @@ const FIX = join(ROOT, 'scripts', 'fixtures');
     if (!report || report.summary.files !== 1) add('error', SKILL, 1, 'fixture', 'a dot folder named on the command line must be linted, while dot folders inside it stay skipped');
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 }
+{
+  const tmp = mkdtempSync(join(tmpdir(), 'hallmark-unread-'));
+  try {
+    writeFileSync(join(tmp, 'index.html'), '<!doctype html><html lang="en"><head><title>Sass page</title><link rel="stylesheet" href="style.css"></head><body><main><h1>Hello</h1></main></body></html>');
+    writeFileSync(join(tmp, 'style.scss'), '.hero { color: #fff; }');
+    writeFileSync(join(tmp, 'theme.less'), '.hero { color: #fff; }');
+    const lint = (...args) => spawnSync(process.execPath, [join(ROOT, 'scripts', 'sloplint.mjs'), ...args], { encoding: 'utf8', timeout: 5000 });
+    let report = null;
+    try { report = JSON.parse(lint(tmp, '--json').stdout); } catch {}
+    const note = report && report.summary.unread || '';
+    if (!note.includes('1 .scss') || !note.includes('1 .less')) add('error', SKILL, 1, 'fixture', 'a run that skips .scss or .less files must say how many it left unread');
+    if (!lint(tmp).stdout.includes('unread: ')) add('error', SKILL, 1, 'fixture', 'the text report must print the unread stylesheet note');
+    rmSync(join(tmp, 'index.html'));
+    const alone = lint(tmp, '--json');
+    if (alone.status !== 2 || !alone.stderr.includes('.scss')) add('error', SKILL, 1, 'fixture', 'a folder with only preprocessor stylesheets must name them when it finds nothing to lint');
+    writeFileSync(join(tmp, 'index.html'), '<!doctype html><html lang="en"><head><title>Plain</title></head><body><main><h1>Hello</h1></main></body></html>');
+    rmSync(join(tmp, 'style.scss'));
+    rmSync(join(tmp, 'theme.less'));
+    try { report = JSON.parse(lint(tmp, '--json').stdout); } catch { report = null; }
+    if (!report || 'unread' in report.summary) add('error', SKILL, 1, 'fixture', 'a run with no preprocessor stylesheets must not carry an unread note');
+  } finally { rmSync(tmp, { recursive: true, force: true }); }
+}
 const lintJson = (t) => { const r = spawnSync(process.execPath, [join(ROOT, 'scripts', 'sloplint.mjs'), t, '--json'], { encoding: 'utf8' }); try { return JSON.parse(r.stdout); } catch { return null; } };
 const gatesOf = (j) => new Set(j.findings.map((x) => String(x.gate)));
 const expectations = [
