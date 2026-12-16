@@ -2278,6 +2278,8 @@ function eyebrowHit(ctx, A, B, inOrderedList) {
   if (!eyebrowHeadingBearing(ctx, B, aPx)) return null;
 
   if (EYEBROW_CLASS.test(cls)) return { text };
+  // A wordmark is legal under 67 by the same class names, so the brand's caps mark above a sign-in head is not an eyebrow.
+  if (cls.split(/\s+/).some(wordmarkName54)) return null;
   let signals = 0;
   const tt = declValue(ctx, aDecls, 'text-transform');
   if ((tt && /uppercase/.test(tt)) || (capsRatio(text) >= 0.6 && /[A-Z]/.test(text))) signals++;
@@ -2777,6 +2779,7 @@ const CONTROL67 = /btn|button|cta|\.sign\b|plate|control/i;
 const EXEMPT67_NAME = /^(wordmark|marquee|ticker|logo|brand|abbr|logo-?(mark|type|text)|brand-?(mark|name|type))$/i;
 const EXEMPT67_PART = /(^|[-_])(wordmark|marquee|ticker|logotype|logo|brand)([-_]|$)|(^|[-_])(slab|nav|site|head|header|masthead|bar)[-_]+mark([-_]|$)/i;
 const exemptName67 = (n) => !!n && (EXEMPT67_NAME.test(n.split('--')[0].split('__').pop()) || EXEMPT67_PART.test(n));
+const wordmarkName54 = (n) => exemptName67(n) && !/marquee|ticker|abbr/i.test(n);
 const SCROLLER67 = /(^|[-_])(marquee|ticker)([-_]|$)/i;
 function exempt67(sel) {
   return sel.split(',').some((part) => {
