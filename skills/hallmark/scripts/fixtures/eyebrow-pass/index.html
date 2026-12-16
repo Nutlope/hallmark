@@ -2,7 +2,7 @@
 <!--
   Gate 54 fixture: MUST NOT FAIL.
 
-  Ten shapes that look like an eyebrow to a naive detector and are not one.
+  Eleven shapes that look like an eyebrow to a naive detector and are not one.
   Each carries a fact, a destination, or an identifier the reader would
   otherwise lack: the exceptions gate 54 lists in references/gates.md.
 
@@ -44,6 +44,7 @@ h1, h2, h3, h4 { font-family: var(--font-display); text-wrap: balance; }
 .steps { list-style: none; counter-reset: step; padding: 0; }
 .steps li { counter-increment: step; }
 .steps li h3::before { content: counter(step, decimal-leading-zero) "  "; color: var(--color-muted); }
+.brand { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
 </style>
 </head>
 <body>
@@ -132,6 +133,14 @@ h1, h2, h3, h4 { font-family: var(--font-display); text-wrap: balance; }
     <p>Six hours under sail, weather permitting.</p>
   </li>
 </ol>
+
+<!-- 11 · a wordmark above a sign-in head. Identifier: the brand's own mark,
+         legal under 67 by the same class name. -->
+<main>
+  <p class="brand">Atlas</p>
+  <h1>Sign in to your workspace</h1>
+  <p>Use the email your team invited.</p>
+</main>
 
 </body>
 </html>
