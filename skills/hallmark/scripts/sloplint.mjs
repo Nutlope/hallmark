@@ -4417,7 +4417,12 @@ if (opts.json) {
     }
     console.log(`sloplint: ${tally.join(', ')} across ${scopeNote}.`);
   }
-  if (renderNote) console.log(renderNote);
+  if (renderNote) {
+    console.log(renderNote);
+    if (renderNotRun === 'no puppeteer-core found locally, globally or via HALLMARK_PUPPETEER') {
+      console.log('Install it with npm i -g puppeteer-core, then rerun with --render.');
+    }
+  }
   if (keptNote) console.log(keptNote);
   if (compareNote) console.log(compareNote);
   if (beforeLine) console.log(beforeLine);
