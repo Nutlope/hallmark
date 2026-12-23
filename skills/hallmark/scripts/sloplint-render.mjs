@@ -109,13 +109,15 @@ export async function renderCheck(htmlFiles, metaIn) {
       }
     }
   };
-  const local = [process.cwd(), dirname(fileURLToPath(import.meta.url))];
+  // Never the working directory: it is the project being captured, and loading its Puppeteer (or, on Windows, its npm.cmd) would run its code.
+  const here = dirname(fileURLToPath(import.meta.url));
+  const local = [here];
   if (process.env.HALLMARK_PUPPETEER) local.unshift(process.env.HALLMARK_PUPPETEER);
   await tryRoots(local);
   if (!puppeteer) {
     try {
       const { execSync } = await import('node:child_process');
-      const g = execSync('npm root -g', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+      const g = execSync('npm root -g', { cwd: here, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
       if (g) await tryRoots([dirname(g)]);
     } catch {}
   }

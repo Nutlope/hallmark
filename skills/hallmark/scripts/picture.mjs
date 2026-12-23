@@ -18,8 +18,9 @@ if (!existsSync(themeFile)) { console.error(`no theme at ${themeFile}`); process
 if (!existsSync(page)) { console.error(`no page at ${page}`); process.exit(1); }
 
 let puppeteer = null;
-const roots = [process.env.HALLMARK_PUPPETEER, process.cwd(), HERE].filter(Boolean);
-try { const { execSync } = await import('node:child_process'); roots.push(dirname(execSync('npm root -g', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim())); } catch {}
+// Never the working directory: it is the project being captured, and loading its Puppeteer (or, on Windows, its npm.cmd) would run its code.
+const roots = [process.env.HALLMARK_PUPPETEER, HERE].filter(Boolean);
+try { const { execSync } = await import('node:child_process'); roots.push(dirname(execSync('npm root -g', { cwd: HERE, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim())); } catch {}
 for (const root of roots) {
   for (const name of ['puppeteer-core', 'puppeteer']) {
     try { puppeteer = (await import(pathToFileURL(createRequire(join(root, 'noop.js')).resolve(name)).href)).default; } catch {}
@@ -27,7 +28,7 @@ for (const root of roots) {
   }
   if (puppeteer) break;
 }
-if (!puppeteer) { console.error('picture.mjs needs puppeteer-core or puppeteer (local, global or HALLMARK_PUPPETEER)'); process.exit(1); }
+if (!puppeteer) { console.error('picture.mjs needs puppeteer-core or puppeteer (global, beside Hallmark or HALLMARK_PUPPETEER)'); process.exit(1); }
 const CHROMES = [process.env.CHROME_PATH, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Chromium.app/Contents/MacOS/Chromium', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/snap/bin/chromium', 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', 'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe'];
 const findChrome = () => { const c = CHROMES.find((x) => x && existsSync(x)); if (c) return c; try { const b = typeof puppeteer.executablePath === 'function' ? puppeteer.executablePath() : null; if (typeof b === 'string' && existsSync(b)) return b; } catch {} return null; };
 const chrome = findChrome();
