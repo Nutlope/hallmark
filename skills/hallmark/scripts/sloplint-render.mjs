@@ -95,32 +95,10 @@ export async function renderCheck(htmlFiles, metaIn) {
   const heroOnly = meta.stage === 'hero';
   SHOT_DIR = meta.before ? 'before' : 'shots';
   const inventories = {};
-  let puppeteer = null;
-  const { createRequire } = await import('node:module');
-  const tryRoots = async (roots) => {
-    for (const root of roots) {
-      for (const name of ['puppeteer-core', 'puppeteer']) {
-        try {
-          const req = createRequire(join(root, 'noop.js'));
-          const resolved = req.resolve(name);
-          puppeteer = (await import(pathToFileURL(resolved).href)).default;
-          if (puppeteer) return;
-        } catch {}
-      }
-    }
-  };
-  const local = [process.cwd(), dirname(fileURLToPath(import.meta.url))];
-  if (process.env.HALLMARK_PUPPETEER) local.unshift(process.env.HALLMARK_PUPPETEER);
-  await tryRoots(local);
+  const { loadDriver } = await import('./browser-driver.mjs');
+  const puppeteer = await loadDriver();
   if (!puppeteer) {
-    try {
-      const { execSync } = await import('node:child_process');
-      const g = execSync('npm root -g', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-      if (g) await tryRoots([dirname(g)]);
-    } catch {}
-  }
-  if (!puppeteer) {
-    const none = []; none.failed = failed; none.notRun = 'no puppeteer-core found locally, globally or via HALLMARK_PUPPETEER';
+    const none = []; none.failed = failed; none.notRun = 'no browser driver found; set HALLMARK_PUPPETEER to an absolute trusted installation root';
     return none;
   }
   let chrome = [process.env.CHROME_PATH, ...CHROMES].find((p) => p && existsSync(p)) || null;

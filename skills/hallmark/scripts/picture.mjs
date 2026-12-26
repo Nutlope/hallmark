@@ -2,7 +2,6 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { createRequire } from 'node:module';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const THEMES = join(HERE, '..', 'references', 'themes');
@@ -17,17 +16,9 @@ const themeFile = join(THEMES, `${slug}.md`);
 if (!existsSync(themeFile)) { console.error(`no theme at ${themeFile}`); process.exit(1); }
 if (!existsSync(page)) { console.error(`no page at ${page}`); process.exit(1); }
 
-let puppeteer = null;
-const roots = [process.env.HALLMARK_PUPPETEER, process.cwd(), HERE].filter(Boolean);
-try { const { execSync } = await import('node:child_process'); roots.push(dirname(execSync('npm root -g', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim())); } catch {}
-for (const root of roots) {
-  for (const name of ['puppeteer-core', 'puppeteer']) {
-    try { puppeteer = (await import(pathToFileURL(createRequire(join(root, 'noop.js')).resolve(name)).href)).default; } catch {}
-    if (puppeteer) break;
-  }
-  if (puppeteer) break;
-}
-if (!puppeteer) { console.error('picture.mjs needs puppeteer-core or puppeteer (local, global or HALLMARK_PUPPETEER)'); process.exit(1); }
+const { loadDriver } = await import('./browser-driver.mjs');
+const puppeteer = await loadDriver();
+if (!puppeteer) { console.error('picture.mjs needs puppeteer-core or puppeteer (set HALLMARK_PUPPETEER to an absolute trusted installation root)'); process.exit(1); }
 const CHROMES = [process.env.CHROME_PATH, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Chromium.app/Contents/MacOS/Chromium', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/snap/bin/chromium', 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', 'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe'];
 const findChrome = () => { const c = CHROMES.find((x) => x && existsSync(x)); if (c) return c; try { const b = typeof puppeteer.executablePath === 'function' ? puppeteer.executablePath() : null; if (typeof b === 'string' && existsSync(b)) return b; } catch {} return null; };
 const chrome = findChrome();
