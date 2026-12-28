@@ -924,7 +924,10 @@ function applyWaivers(ctx, dir) {
   WAIVED = new Set(); ANSWERED = new Set(); DISMISSED = new Set();
   VERBATIM = /\bcopy:\s*verbatim\b/i.test(ctx.stampText);
   APPSCREEN = /\bshape:\s*app screen\b/i.test(ctx.stampText);
-  LAYOUT_KEPT = (/\bredesign:\s*(polish|restyle|full)\b/i.exec(ctx.stampText) || [])[1]?.toLowerCase() || false;
+  const redesign = /\bredesign:\s*(polish|restyle|full)\b/i.exec(ctx.stampText);
+  const external = ctx.stampText.match(/\/\*\s*Hallmark\s*·[\s\S]*?\*\//gi)
+    ?.some((stamp) => /\bbuilt:\s*external\b/i.test(stamp));
+  LAYOUT_KEPT = redesign ? redesign[1].toLowerCase() : external ? 'external' : false;
   const re = /\/\*\s*Hallmark\s*·\s*waive\s+(\d{1,2}[a-z]{0,3}|F\d+)\s*·\s*([^·*]+?)\s*·\s*([^*]+?)\s*\*\//gi;
   const claims = [...ctx.stampText.matchAll(re)].map((m) => ({
     id: m[1], evidence: m[2].trim(), reason: m[3].trim(), raw: m[0],
