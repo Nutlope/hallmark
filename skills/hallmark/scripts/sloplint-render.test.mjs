@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import test from 'node:test';
 
 // Use the production helpers unchanged, with test-only exports in a temporary module.
@@ -64,3 +65,25 @@ test('text probe preserves absence of an inline style attribute', { skip }, asyn
   await pixelBehind(page, 1);
   assert.deepEqual(await styles(page), before);
 }));
+
+test('external sweeps keep structural findings advisory but still enforce the fold and width', { skip }, (t) => {
+  const folder = mkdtempSync(join(tmpdir(), 'hallmark-sweep-'));
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  const lint = fileURLToPath(new URL('./sloplint.mjs', import.meta.url));
+  function grades(built) {
+    writeFileSync(join(folder, 'index.html'), `<!doctype html><style>/* Hallmark · checked: 2026-12-28
+ * built: ${built} */
+main { padding: 48px } h1 { margin-top: 860px }</style>
+<main><p>${'Ink on paper. '.repeat(40)}</p><h1>Print workshop</h1><a href="#hours">Opening hours</a></main>`);
+    const result = spawnSync(process.execPath, [lint, folder, '--render', '--json'], { encoding: 'utf8' });
+    assert.equal(result.status, 1, result.stderr);
+    const { findings } = JSON.parse(result.stdout);
+    return Object.fromEntries(findings.map(({ gate, grade }) => [gate, grade]));
+  }
+
+  const external = grades('external (reference archive)');
+  assert.equal(external['58'], 'NOTE');
+  assert.equal(external['44b'], 'FAIL');
+  assert.equal(external['44d'], 'FAIL');
+  assert.equal(grades('the project')['58'], 'FAIL');
+});
