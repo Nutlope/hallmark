@@ -200,7 +200,7 @@ def call_api(api_key: str, blocks: list[dict]) -> dict:
 
 
 def parse_judgement(text: str) -> dict | None:
-    """Defensive JSON extraction: strip fences, take outermost object."""
+    """Extract the JSON object and require the complete scoring rubric."""
     cleaned = text.strip()
     if cleaned.startswith("```"):
         cleaned = cleaned.strip("`")
@@ -214,7 +214,25 @@ def parse_judgement(text: str) -> dict | None:
         obj = json.loads(cleaned[start : end + 1])
     except json.JSONDecodeError:
         return None
-    if not isinstance(obj, dict) or "axes" not in obj:
+    if not isinstance(obj, dict):
+        return None
+    axes = obj.get("axes")
+    gates = obj.get("gates")
+    overall = obj.get("overall")
+    # bool is a subclass of int, but is not a score in the rubric.
+    if not isinstance(axes, dict) or any(
+        type(axes.get(axis)) is not int or not 1 <= axes[axis] <= 5
+        for axis in ("philosophy", "hierarchy", "execution", "specificity", "restraint", "variety")
+    ):
+        return None
+    if not isinstance(gates, dict) or any(
+        gates.get(gate) not in ("pass", "fail", "unclear")
+        for gate in ("6", "9", "42", "43", "81")
+    ):
+        return None
+    if type(overall) is not int or not 1 <= overall <= 10:
+        return None
+    if not isinstance(obj.get("rationale"), str):
         return None
     return obj
 
